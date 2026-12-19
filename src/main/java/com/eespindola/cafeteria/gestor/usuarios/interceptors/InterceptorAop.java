@@ -29,30 +29,29 @@ public class InterceptorAop<T> {
 
   @Autowired
   public InterceptorAop(
-          Validator iValidator,
-          ObjectMapper objMapper
-  ) {
+      Validator iValidator,
+      ObjectMapper objMapper) {
     this.validator = iValidator;
     this.objectMapper = objMapper;
   }
 
-//  @Pointcut("@annotation(com.eespindola.cafeteria.gestor.usuarios.annotations.BeforeAop)")
-//  private void before() {
-//  }
+  // @Pointcut("@annotation(com.eespindola.cafeteria.gestor.usuarios.annotations.BeforeAop)")
+  // private void before() {
+  // }
 
   @Pointcut("@annotation(com.eespindola.cafeteria.gestor.usuarios.annotations.AroundMapperAop)")
   private void aroundMapperAop() {
 
   }
 
-//  @Pointcut("@annotation(com.eespindola.cafeteria.gestor.usuarios.annotations.AfterAop)")
-//  private void after() {
-//  }
+  // @Pointcut("@annotation(com.eespindola.cafeteria.gestor.usuarios.annotations.AfterAop)")
+  // private void after() {
+  // }
 
-//  @Before("before()")
-//  public void beforeHandler(JoinPoint joinPoint){
-//    LOG.info("aspect: {}",joinPoint.getSignature().getName());
-//  }
+  // @Before("before()")
+  // public void beforeHandler(JoinPoint joinPoint){
+  // LOG.info("aspect: {}",joinPoint.getSignature().getName());
+  // }
 
   @Around("aroundMapperAop()")
   public Object aroundHandler(ProceedingJoinPoint proceedingJoinPoint) throws Throwable {
@@ -60,19 +59,17 @@ public class InterceptorAop<T> {
     return proceedingJoinPoint.proceed();
   }
 
-//  @After("after()")
-//  public void afterHandler(JoinPoint joinPoint){
-//    LOG.info("aspect: {}",joinPoint.getSignature().getName());
-//  }
+  // @After("after()")
+  // public void afterHandler(JoinPoint joinPoint){
+  // LOG.info("aspect: {}",joinPoint.getSignature().getName());
+  // }
 
   private void mapData(Object[] list) throws JsonProcessingException {
     LOG.info("*** Mapeando Request");
     String jsonRequest = list[0].toString();
     EntryRequest<T> entryRequest = (EntryRequest<T>) list[1];
-
     T request = (T) objectMapper.readValue(jsonRequest, entryRequest.getRequest().getClass());
     entryRequest.setRequest(request);
-
     validaRequest(request);
   }
 
@@ -80,11 +77,9 @@ public class InterceptorAop<T> {
     Set<ConstraintViolation<T>> violations = validator.validate(request);
     if (!violations.isEmpty()) {
       LOG.error("*** Errores de validación detectados en el Interceptor");
-
-      List<String> errorList = violations.stream().map(
-                      ConstraintViolation::getMessage)
-              .collect(Collectors.toCollection(ArrayList::new));
-
+      List<String> errorList = violations.stream()
+          .map(ConstraintViolation::getMessage)
+          .collect(Collectors.toCollection(ArrayList::new));
       throw new ErrorValidation(errorList, ErrorEnum.ERROR_400);
     }
   }
